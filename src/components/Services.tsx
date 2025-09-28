@@ -22,7 +22,6 @@ const Services = () => {
         "Custom themes or fully coded themes possible"
       ],
       useCases: ["Business websites", "E-commerce stores", "Blogs & news portals", "Portfolio sites"],
-      price: "99€",
       image: wordpressImg,
       badge: "Most Popular"
     },
@@ -38,7 +37,7 @@ const Services = () => {
       ],
       perfectFor: ["Portfolios", "Landing Pages", "Blogs & Content Websites"],
       benefits: ["Ultra-fast", "SEO-friendly", "Fully responsive", "Modern & clean design"],
-      price: "149€",
+      
       image: codingImg,
       badge: "Premium"
     },
@@ -53,7 +52,7 @@ const Services = () => {
         "Analytics and Insights",
         "SEO and Hashtag Optimization"
       ],
-      price: "99€",
+      
       image: socialImg,
       badge: "Growth Focused"
     },
@@ -66,7 +65,7 @@ const Services = () => {
         "InShot",
         "AI Editor"
       ],
-      price: "29€",
+     
       image: videoImg,
       badge: "Creative"
     },
@@ -77,7 +76,7 @@ const Services = () => {
         "Blog Posts",
         "Article Writing"
       ],
-      price: "19€",
+      
       image: contentImg,
       badge: "Essential"
     }
@@ -242,7 +241,7 @@ const Services = () => {
                   <div className="mt-6 pt-6 border-t border-border">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-3xl font-bold text-gradient">{service.price}</span>
+                        <span className="text-3xl font-bold text-gradient"></span>
                       </div>
                     </div>
                   </div>
