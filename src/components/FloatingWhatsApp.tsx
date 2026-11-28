@@ -1,26 +1,21 @@
-import { Button } from "@/components/ui/button";
-import { FaWhatsapp } from "react-icons/fa"; //  WhatsApp logo
+import { FaWhatsapp } from "react-icons/fa";
+import { AGENCY } from "@/data/business";
 
-const FloatingWhatsApp = () => {
-  const openWhatsApp = () => {
-    const phoneNumber = "923115892707"; //  your number (no +)
-    const message =
-      "Hi! I'm interested in your services. Can we discuss my project?";
-    const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
-      message
-    )}`;
-    window.open(url, "_blank");
-  };
+export default function FloatingWhatsApp() {
+  const message =
+    "Hi NexaVanta Digital! I'd like to discuss a project for my business.";
+  const href = `${AGENCY.contact.whatsappUrl}?text=${encodeURIComponent(message)}`;
 
   return (
-    <Button
-      onClick={openWhatsApp}
-      className="fixed bottom-6 right-6 bg-green-500 rounded-full p-4 shadow-lg hover:scale-110 transition-transform"
-      aria-label="Contact us on WhatsApp"
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with NexaVanta Digital on WhatsApp"
+      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 bg-[#128C7E] hover:bg-[#0E7266] text-white px-4 py-3 rounded-full shadow-elevated transition-all duration-200 hover:-translate-y-0.5"
     >
-      <FaWhatsapp className="w-6 h-6 text-white" /> {/*  official logo of Whatsapp */}
-    </Button>
+      <FaWhatsapp className="w-5 h-5" />
+      <span className="hidden sm:inline text-xs font-semibold tracking-wide">WhatsApp</span>
+    </a>
   );
-};
-
-export default FloatingWhatsApp;
+}

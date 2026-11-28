@@ -1,65 +1,41 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Home, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useSEO } from "@/hooks/useSEO";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
+export default function NotFound() {
+  useSEO({
+    title: "Page Not Found",
+    description: "The page you requested could not be found on NexaVanta Digital.",
+    path: "/404",
+  });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-secondary/20">
-      <div className="text-center max-w-2xl mx-auto px-4">
-        {/* 404 Animation */}
-        <div className="text-8xl md:text-9xl font-bold text-gradient mb-8 animate-bounce-in">
-          404
-        </div>
-        
-        {/* Error Message */}
-        <h1 className="text-3xl md:text-4xl font-bold mb-4">
-          Oops! Page Not Found
+    <section className="section-space">
+      <div className="container-agency max-w-2xl text-center py-12 space-y-6">
+        <span className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-electric">
+          Error 404
+        </span>
+        <h1 className="text-4xl sm:text-5xl font-display font-extrabold text-navy">
+          Page not found
         </h1>
-        <p className="text-xl text-muted-foreground mb-8">
-          The page you're looking for doesn't exist or has been moved.
+        <p className="text-slate-600 text-base leading-relaxed">
+          The page you are looking for may have moved or does not exist. Explore our services or return to the homepage below.
         </p>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button 
-            onClick={() => window.location.href = "/"}
-            className="btn-hero group"
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 bg-navy hover:bg-navy-800 text-white text-sm font-semibold px-6 py-3 rounded-lg transition-colors"
           >
-            <Home className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
-            Go Home
-          </Button>
-          
-          <Button 
-            variant="outline"
-            onClick={() => window.history.back()}
-            className="btn-outline-hero group"
+            <ArrowLeft className="w-4 h-4" /> Back to Home
+          </Link>
+          <Link
+            to="/services"
+            className="inline-flex items-center gap-2 border border-border hover:border-navy text-navy text-sm font-semibold px-6 py-3 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-            Go Back
-          </Button>
-        </div>
-
-        {/* Decorative Elements */}
-        <div className="mt-16 opacity-50">
-          <div className="flex justify-center space-x-8">
-            <div className="w-4 h-4 bg-primary rounded-full animate-float"></div>
-            <div className="w-4 h-4 bg-success rounded-full animate-float" style={{animationDelay: '0.5s'}}></div>
-            <div className="w-4 h-4 bg-accent rounded-full animate-float" style={{animationDelay: '1s'}}></div>
-          </div>
+            Explore Services <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </div>
-    </div>
+    </section>
   );
-};
-
-export default NotFound;
+}
