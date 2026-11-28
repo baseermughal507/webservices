@@ -103,17 +103,17 @@ export default function ContactPage() {
       return;
     }
 
-    const payload = {
+    const payload: Record<string, string> = {
       name: name.trim(),
       email: email.trim(),
-      company: company.trim() || "Not provided",
-      servicesRequired: selectedServices.length > 0 ? selectedServices.join(", ") : "General Inquiry",
-      platformsInvolved: selectedPlatforms.length > 0 ? selectedPlatforms.join(", ") : "Not specified",
-      estimatedBudget: budget || "Not specified",
-      projectTimeline: timeline || "Not specified",
       message: description.trim(),
-      _subject: `NexaVanta Digital Inquiry — ${name.trim()} (${selectedServices.length || 1} service${selectedServices.length > 1 ? "s" : ""})`,
+      _subject: `New Project Inquiry from ${name.trim()}`,
     };
+    if (company.trim()) payload.company = company.trim();
+    if (selectedServices.length > 0) payload.services = selectedServices.join(", ");
+    if (selectedPlatforms.length > 0) payload.platforms = selectedPlatforms.join(", ");
+    if (budget) payload.budget = budget;
+    if (timeline) payload.timeline = timeline;
 
     try {
       setLoading(true);

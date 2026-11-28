@@ -65,19 +65,18 @@ export default function BookACallPage() {
       return;
     }
 
-    const payload = {
-      requestType: "Free Consultation Call Request",
+    const payload: Record<string, string> = {
       name: name.trim(),
       email: email.trim(),
-      phoneOrWhatsApp: phone.trim() || "Not provided",
       preferredDate,
       preferredTime,
-      timezone: timezone.trim() || "Not specified",
       preferredChannel: channel,
       topic,
-      notes: notes.trim() || "None",
-      _subject: `Consultation Call Request — ${name.trim()} (${preferredDate})`,
+      _subject: `Free Call Request from ${name.trim()}`,
     };
+    if (phone.trim()) payload.phone = phone.trim();
+    if (timezone.trim()) payload.timezone = timezone.trim();
+    if (notes.trim()) payload.notes = notes.trim();
 
     try {
       setLoading(true);
