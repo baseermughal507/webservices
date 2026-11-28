@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { Film } from "lucide-react";
 import type { VideoSample } from "@/data/portfolio";
 
@@ -10,7 +10,26 @@ function AutoPlayVideoCard({ video }: VideoCardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
+  const [isInView, setIsInView] = useState(false);
 
+  const attemptPlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    // Enforce muted & inline DOM attributes for iOS Safari / Android Chrome autoplay
+    v.defaultMuted = true;
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    if (v.paused) {
+      v.play().catch(() => {
+        // Blocked by device Low Power Mode until user interacts
+      });
+    }
+  }, []);
+
+  // Lazy-load near viewport and track visibility
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -19,52 +38,82 @@ function AutoPlayVideoCard({ video }: VideoCardProps) {
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-
         if (entry.isIntersecting) {
           setShouldLoad(true);
-          const v = videoRef.current;
-          if (v && v.paused) {
-            v.play().catch(() => {});
-          }
+          setIsInView(true);
         } else {
-          const v = videoRef.current;
-          if (v && !v.paused) {
-            v.pause();
-          }
+          setIsInView(false);
         }
       },
-      { rootMargin: "200px 0px", threshold: 0.05 }
+      { rootMargin: "300px 0px", threshold: 0.01 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  // Sync playback state after video mounts & whenever visibility changes
+  useEffect(() => {
+    if (!shouldLoad) return;
+    const v = videoRef.current;
+    if (!v) return;
+
+    if (isInView) {
+      attemptPlay();
+    } else if (!v.paused) {
+      v.pause();
+    }
+  }, [shouldLoad, isInView, attemptPlay]);
+
+  // Mobile Low Power Mode / strict autoplay fallback: unlock playback on first touch/click
+  useEffect(() => {
+    if (!shouldLoad || !isInView) return;
+    const unlock = () => attemptPlay();
+    window.addEventListener("touchstart", unlock, { passive: true, once: true });
+    window.addEventListener("click", unlock, { passive: true, once: true });
+    return () => {
+      window.removeEventListener("touchstart", unlock);
+      window.removeEventListener("click", unlock);
+    };
+  }, [shouldLoad, isInView, attemptPlay]);
+
   const isVertical = video.aspect === "9:16";
 
   return (
     <article className="editorial-card overflow-hidden flex flex-col justify-between group">
       <div>
-        {/* Always-playing muted loop video — lazy loaded when near viewport */}
+        {/* Always-playing muted loop video — mounts cleanly with <source> once near viewport */}
         <div
           ref={containerRef}
+          onClick={attemptPlay}
           className={`relative bg-navy overflow-hidden ${
             isVertical ? "aspect-[9/16] max-h-[460px] mx-auto w-full" : "aspect-video w-full"
           }`}
         >
-          <video
-            ref={videoRef}
-            src={shouldLoad ? video.videoUrl : undefined}
-            poster={video.posterUrl}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload={shouldLoad ? "auto" : "none"}
-            className="w-full h-full object-cover bg-navy"
-          >
-            Your browser does not support HTML5 video playback.
-          </video>
+          {shouldLoad ? (
+            <video
+              ref={videoRef}
+              poster={video.posterUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              onLoadedMetadata={attemptPlay}
+              onCanPlay={attemptPlay}
+              className="w-full h-full object-cover bg-navy"
+            >
+              <source src={video.videoUrl} type="video/mp4" />
+            </video>
+          ) : (
+            <img
+              src={video.posterUrl}
+              alt={video.title}
+              loading="lazy"
+              className="w-full h-full object-cover bg-navy"
+            />
+          )}
 
           {/* Subtle top gradient for legible corner badges */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-navy/70 to-transparent" />
